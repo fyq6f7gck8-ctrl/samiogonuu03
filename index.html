@@ -1,0 +1,873 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<title>MoonAI GODMODE</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+background:
+linear-gradient(rgba(0,0,0,.82),rgba(0,0,0,.92)),
+url('https://images.unsplash.com/photo-1516594915697-87eb3b1c14ea?q=80&w=2200&auto=format&fit=crop');
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+color:#fff;
+padding:18px;
+}
+
+.container{max-width:1800px;margin:auto}
+
+.glass{
+background:rgba(0,0,0,.42);
+backdrop-filter:blur(18px);
+border:1px solid rgba(255,255,255,.08);
+box-shadow:0 15px 60px rgba(0,0,0,.35);
+border-radius:30px;
+}
+
+.header{
+padding:34px;
+margin-bottom:20px;
+}
+
+.logo{
+font-size:3.2rem;
+font-weight:900;
+margin-bottom:10px;
+}
+
+.sub{
+color:#bbb;
+line-height:1.7;
+}
+
+.grid{
+display:grid;
+grid-template-columns:380px 1fr;
+gap:20px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+margin-bottom:20px;
+}
+
+.card{
+padding:22px;
+}
+
+.card h3{
+color:#aaa;
+margin-bottom:10px;
+font-size:.95rem;
+}
+
+.value{
+font-size:2rem;
+font-weight:900;
+}
+
+.green{color:#4ade80}
+.red{color:#f87171}
+.orange{color:#fb923c}
+.blue{color:#60a5fa}
+.yellow{color:#facc15}
+
+.panel{
+padding:24px;
+margin-bottom:20px;
+}
+
+.panel h2{
+margin-bottom:20px;
+font-size:1.25rem;
+}
+
+input,select,button{
+width:100%;
+padding:16px;
+border-radius:18px;
+border:none;
+margin-bottom:12px;
+font-size:1rem;
+}
+
+input,select{
+background:rgba(255,255,255,.06);
+color:white;
+border:1px solid rgba(255,255,255,.08);
+}
+
+button{
+background:white;
+color:black;
+font-weight:800;
+cursor:pointer;
+transition:.2s;
+}
+
+button:hover{
+transform:translateY(-2px);
+}
+
+.quick{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.quick button{
+width:auto;
+padding:10px 14px;
+font-size:.9rem;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:14px;
+border-bottom:1px solid rgba(255,255,255,.06);
+text-align:left;
+}
+
+th{color:#aaa}
+
+.tag{
+display:inline-block;
+padding:12px 14px;
+border-radius:14px;
+background:rgba(255,255,255,.07);
+margin:5px;
+line-height:1.6;
+}
+
+.ai{
+line-height:2;
+color:#ddd;
+font-size:1rem;
+}
+
+.delete{
+background:#ef4444;
+color:white;
+width:auto;
+padding:10px 14px;
+}
+
+.chat{
+height:300px;
+overflow:auto;
+padding:14px;
+background:rgba(255,255,255,.04);
+border-radius:18px;
+margin-bottom:12px;
+}
+
+.msg{
+margin-bottom:14px;
+padding:12px;
+border-radius:14px;
+background:rgba(255,255,255,.06);
+}
+
+.footer{
+text-align:center;
+padding:20px;
+color:#888;
+}
+
+@media(max-width:1000px){
+.grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="glass header">
+<div class="logo">🥃 MoonAI GODMODE</div>
+<div class="sub">
+Максимальная AI-система учёта самогонки • Продажи • Долги • Остатки • Прогнозы • Аналитика • AI-помощник
+</div>
+</div>
+
+<div class="stats">
+
+<div class="glass card">
+<h3>Выручка</h3>
+<div class="value green" id="revenue">0 ₽</div>
+</div>
+
+<div class="glass card">
+<h3>Чистыми</h3>
+<div class="value blue" id="profit">0 ₽</div>
+</div>
+
+<div class="glass card">
+<h3>Долги</h3>
+<div class="value red" id="debts">0 ₽</div>
+</div>
+
+<div class="glass card">
+<h3>Себе</h3>
+<div class="value yellow" id="myMoney">0 ₽</div>
+</div>
+
+<div class="glass card">
+<h3>Папе</h3>
+<div class="value orange" id="fatherMoney">0 ₽</div>
+</div>
+
+</div>
+
+<div class="grid">
+
+<div>
+
+<div class="glass panel">
+
+<h2>➕ Продажа</h2>
+
+<input id="client" placeholder="Клиент">
+
+<select id="flavor">
+<option>Коньяк классический</option>
+<option>Миндальный</option>
+<option>Чернослив</option>
+<option>Смородина</option>
+<option>Ананас</option>
+<option>Виски</option>
+<option>Чистый</option>
+</select>
+
+<input id="liters" type="number" placeholder="Литры">
+
+<input id="paid" type="number" placeholder="Оплатил">
+
+<select id="moneyTo">
+<option value="me">Деньги себе</option>
+<option value="father">Деньги папе</option>
+</select>
+
+<button onclick="addSale()">Добавить продажу</button>
+
+</div>
+
+<div class="glass panel">
+
+<h2>📦 Остатки</h2>
+
+<select id="stockFlavor">
+<option>Коньяк классический</option>
+<option>Миндальный</option>
+<option>Чернослив</option>
+<option>Смородина</option>
+<option>Ананас</option>
+<option>Виски</option>
+<option>Чистый</option>
+</select>
+
+<select id="stockPlace">
+<option value="home">Дом</option>
+<option value="work">Работа</option>
+</select>
+
+<input id="stockLiters" type="number" placeholder="Сколько добавить">
+
+<button onclick="addStock()">Добавить остатки</button>
+
+<div id="stocks"></div>
+
+</div>
+
+<div class="glass panel">
+
+<h2>💸 Расходы</h2>
+
+<select id="expenseType">
+<option>Сахар</option>
+<option>Дрожжи</option>
+<option>Присадки</option>
+<option>Бутылки</option>
+<option>Крышки</option>
+<option>Этикетки</option>
+<option>Доставка</option>
+<option>Прочее</option>
+</select>
+
+<input id="expenseAmount" type="number" placeholder="Сумма">
+
+<button onclick="addExpense()">Добавить расход</button>
+
+<div id="expenses"></div>
+
+</div>
+
+<div class="glass panel">
+
+<h2>🤖 AI Аналитика</h2>
+
+<div class="ai" id="aiBox"></div>
+
+</div>
+
+</div>
+
+<div>
+
+<div class="glass panel">
+
+<h2>🧾 Продажи</h2>
+
+<div style="overflow:auto">
+
+<table>
+
+<thead>
+<tr>
+<th>Клиент</th>
+<th>Вкус</th>
+<th>Л</th>
+<th>Сумма</th>
+<th>Оплата</th>
+<th>Долг</th>
+<th></th>
+</tr>
+</thead>
+
+<tbody id="salesTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div class="glass panel">
+
+<h2>💳 Долги клиентов</h2>
+
+<table>
+<thead>
+<tr>
+<th>Клиент</th>
+<th>Долг</th>
+<th>Оплата</th>
+</tr>
+</thead>
+
+<tbody id="debtTable"></tbody>
+
+</table>
+
+</div>
+
+<div class="glass panel">
+
+<h2>📊 Полная аналитика остатков</h2>
+
+<div id="stockAnalytics"></div>
+
+</div>
+
+<div class="glass panel">
+
+<h2>🎉 Праздники и прогноз</h2>
+
+<div class="ai" id="forecast"></div>
+
+</div>
+
+<div class="glass panel">
+
+<h2>🧠 AI-Помощник</h2>
+
+<div class="chat" id="chat"></div>
+
+<input id="question" placeholder="Спроси AI что угодно...">
+
+<button onclick="askAI()">Спросить</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+MoonAI GODMODE • PWA приложение для iPhone
+</div>
+
+</div>
+
+<script>
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js');
+}
+
+const PRICE = 600;
+
+let sales = JSON.parse(localStorage.getItem('god_sales') || '[]');
+let expenses = JSON.parse(localStorage.getItem('god_expenses') || '[]');
+let stocks = JSON.parse(localStorage.getItem('god_stocks') || '{}');
+
+function save(){
+localStorage.setItem('god_sales', JSON.stringify(sales));
+localStorage.setItem('god_expenses', JSON.stringify(expenses));
+localStorage.setItem('god_stocks', JSON.stringify(stocks));
+}
+
+function addSale(){
+
+const litersValue = Number(liters.value);
+
+const sale = {
+client: client.value || 'Клиент',
+flavor: flavor.value,
+liters: litersValue,
+price: litersValue * PRICE,
+paid: Number(paid.value),
+moneyTo: moneyTo.value
+};
+
+sales.unshift(sale);
+
+if(stocks[sale.flavor]){
+stocks[sale.flavor].work -= litersValue;
+
+if(stocks[sale.flavor].work < 0){
+stocks[sale.flavor].work = 0;
+}
+}
+
+save();
+render();
+
+client.value='';
+liters.value='';
+paid.value='';
+}
+
+function addExpense(){
+
+expenses.unshift({
+type: expenseType.value,
+amount: Number(expenseAmount.value)
+});
+
+save();
+render();
+
+expenseAmount.value='';
+}
+
+function addStock(){
+
+if(!stocks[stockFlavor.value]){
+stocks[stockFlavor.value] = {
+home:0,
+work:0
+};
+}
+
+stocks[stockFlavor.value][stockPlace.value] += Number(stockLiters.value);
+
+save();
+render();
+
+stockLiters.value='';
+}
+
+function deleteSale(index){
+sales.splice(index,1);
+save();
+render();
+}
+
+function payDebt(clientName){
+
+const amount = Number(prompt('Сколько оплатил клиент?'));
+
+if(!amount) return;
+
+let remaining = amount;
+
+sales.forEach(s=>{
+
+let debt = s.price - s.paid;
+
+if(s.client === clientName && debt > 0 && remaining > 0){
+
+if(remaining >= debt){
+s.paid += debt;
+remaining -= debt;
+}else{
+s.paid += remaining;
+remaining = 0;
+}
+
+}
+
+});
+
+save();
+render();
+}
+
+function quickPay(clientName, amount){
+
+let remaining = amount;
+
+sales.forEach(s=>{
+
+let debt = s.price - s.paid;
+
+if(s.client === clientName && debt > 0 && remaining > 0){
+
+if(remaining >= debt){
+s.paid += debt;
+remaining -= debt;
+}else{
+s.paid += remaining;
+remaining = 0;
+}
+
+}
+
+});
+
+save();
+render();
+}
+
+function renderSales(){
+
+salesTable.innerHTML='';
+
+sales.forEach((s,index)=>{
+
+const debt = s.price - s.paid;
+
+salesTable.innerHTML += `
+<tr>
+<td>${s.client}</td>
+<td>${s.flavor}</td>
+<td>${s.liters} л</td>
+<td>${s.price} ₽</td>
+<td>${s.paid} ₽</td>
+<td>${debt > 0 ? debt + ' ₽' : 'Нет'}</td>
+<td><button class="delete" onclick="deleteSale(${index})">Удалить</button></td>
+</tr>
+`;
+
+});
+
+}
+
+function renderDebts(){
+
+const map = {};
+
+sales.forEach(s=>{
+
+const debt = s.price - s.paid;
+
+if(debt > 0){
+
+if(!map[s.client]){
+map[s.client]=0;
+}
+
+map[s.client]+=debt;
+
+}
+
+});
+
+debtTable.innerHTML='';
+
+Object.keys(map).forEach(name=>{
+
+debtTable.innerHTML += `
+<tr>
+<td>${name}</td>
+<td>${map[name]} ₽</td>
+<td>
+
+<button onclick="payDebt('${name}')">💸 Внести</button>
+
+<div class="quick">
+<button onclick="quickPay('${name}',600)">+600</button>
+<button onclick="quickPay('${name}',1200)">+1200</button>
+<button onclick="quickPay('${name}',3000)">+3000</button>
+</div>
+
+</td>
+</tr>
+`;
+
+});
+
+}
+
+function renderStocks(){
+
+stocks.innerHTML='';
+
+stockAnalytics.innerHTML='';
+
+let totalAll = 0;
+
+Object.keys(window.stocks).forEach(name=>{
+
+const item = window.stocks[name];
+
+const total = item.home + item.work;
+
+totalAll += total;
+
+stocks.innerHTML += `
+<div class="tag">
+🥃 ${name}<br>
+🏠 Дом: ${item.home} л<br>
+🏢 Работа: ${item.work} л
+</div>
+`;
+
+stockAnalytics.innerHTML += `
+<div class="tag">
+🥃 ${name}<br>
+🏠 ${item.home} л<br>
+🏢 ${item.work} л<br>
+📦 Всего: ${total} л
+</div>
+`;
+
+});
+
+stockAnalytics.innerHTML += `
+<div class="tag">
+🔥 Общий остаток: ${totalAll} литров
+</div>
+`;
+
+}
+
+function renderExpenses(){
+
+expenses.innerHTML='';
+
+expenses.forEach(e=>{
+
+expenses.innerHTML += `
+<div class="tag">
+💸 ${e.type}: ${e.amount} ₽
+</div>
+`;
+
+});
+
+}
+
+function renderStats(){
+
+const revenueTotal = sales.reduce((a,b)=>a+b.price,0);
+
+const expensesTotal = expenses.reduce((a,b)=>a+b.amount,0);
+
+const debtTotal = sales.reduce((a,b)=>a+(b.price-b.paid),0);
+
+const profitTotal = revenueTotal - expensesTotal;
+
+const myTotal = sales.filter(s=>s.moneyTo==='me')
+.reduce((a,b)=>a+b.paid,0);
+
+const fatherTotal = sales.filter(s=>s.moneyTo==='father')
+.reduce((a,b)=>a+b.paid,0);
+
+revenue.innerText = revenueTotal + ' ₽';
+profit.innerText = profitTotal + ' ₽';
+debts.innerText = debtTotal + ' ₽';
+myMoney.innerText = myTotal + ' ₽';
+fatherMoney.innerText = fatherTotal + ' ₽';
+
+}
+
+function renderAI(){
+
+if(sales.length === 0){
+aiBox.innerHTML='Добавь продажи — AI начнёт анализ.';
+return;
+}
+
+const map = {};
+
+sales.forEach(s=>{
+
+if(!map[s.flavor]){
+map[s.flavor]=0;
+}
+
+map[s.flavor]+=s.liters;
+
+});
+
+const top = Object.entries(map).sort((a,b)=>b[1]-a[1])[0];
+
+const totalLiters = sales.reduce((a,b)=>a+b.liters,0);
+
+const expensesTotal = expenses.reduce((a,b)=>a+b.amount,0);
+
+const debt = sales.reduce((a,b)=>a+(b.price-b.paid),0);
+
+let html='';
+
+html += `🔥 Самый продаваемый вкус: <b>${top[0]}</b><br><br>`;
+
+html += `📈 Всего продано: <b>${totalLiters} литров</b><br><br>`;
+
+html += `💸 Расходов: <b>${expensesTotal} ₽</b><br><br>`;
+
+html += `💰 Долгов: <b>${debt} ₽</b><br><br>`;
+
+if(debt > 10000){
+html += `⚠️ AI считает, что долгов стало многовато.<br><br>`;
+}
+
+html += `🤖 AI рекомендует держать больше "${top[0]}" перед праздниками.`;
+
+aiBox.innerHTML = html;
+
+}
+
+function renderForecast(){
+
+const month = new Date().getMonth()+1;
+
+let holiday = 'Ближайшие выходные';
+let reason = 'выходные';
+
+if(month === 5){
+holiday = '1 июня / начало лета';
+reason = 'люди начинают отдыхать';
+}
+
+if(month === 12){
+holiday = 'Новый год';
+reason = 'максимальный спрос';
+}
+
+if(month === 1){
+holiday = '23 февраля';
+reason = 'рост мужских компаний';
+}
+
+const avg = sales.length
+? sales.reduce((a,b)=>a+b.price,0) / sales.length
+: 0;
+
+forecast.innerHTML = `
+🎉 Ближайший период: <b>${holiday}</b><br><br>
+
+📈 Причина роста продаж:
+<b>${reason}</b><br><br>
+
+💰 AI прогнозирует:
+<b>${Math.round(avg * 1.8)} ₽</b><br><br>
+
+🥃 Совет:
+держать больше популярных вкусов и бутылок.
+`;
+
+}
+
+function askAI(){
+
+const q = question.value.toLowerCase();
+
+let answer = '';
+
+const revenueTotal = sales.reduce((a,b)=>a+b.price,0);
+
+const debtTotal = sales.reduce((a,b)=>a+(b.price-b.paid),0);
+
+const litersTotal = sales.reduce((a,b)=>a+b.liters,0);
+
+if(q.includes('долг')){
+answer = `Сейчас общий долг клиентов: ${debtTotal} ₽`;
+}
+else if(q.includes('выруч')){
+answer = `Текущая выручка: ${revenueTotal} ₽`;
+}
+else if(q.includes('литр')){
+answer = `Всего продано: ${litersTotal} литров`;
+}
+else if(q.includes('вкус')){
+
+const map = {};
+
+sales.forEach(s=>{
+if(!map[s.flavor]) map[s.flavor]=0;
+map[s.flavor]+=s.liters;
+});
+
+const top = Object.entries(map).sort((a,b)=>b[1]-a[1])[0];
+
+answer = top
+? `Самый популярный вкус сейчас: ${top[0]}`
+: 'Нет данных';
+
+}
+else{
+answer = 'AI анализирует продажи, долги, остатки и помогает тебе управлять системой.';
+}
+
+chat.innerHTML += `
+<div class="msg">
+🧑 ${question.value}
+</div>
+
+<div class="msg">
+🤖 ${answer}
+</div>
+`;
+
+chat.scrollTop = chat.scrollHeight;
+
+question.value='';
+}
+
+function render(){
+
+renderSales();
+renderDebts();
+renderStocks();
+renderExpenses();
+renderStats();
+renderAI();
+renderForecast();
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
